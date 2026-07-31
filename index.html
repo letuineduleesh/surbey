@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>반도체 AI 과정 · 교육생 관심사 설문</title>
+<style>
+  :root{
+    --bg:#0e1420; --panel:#161f30; --panel2:#1d283c; --line:#2a3850;
+    --ink:#e8eef7; --muted:#93a3bd; --accent:#3ea6ff; --accent2:#38e0b0;
+    --warn:#ffb020; --bar:#3ea6ff; --barhi:#38e0b0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR",sans-serif;
+    line-height:1.5;-webkit-text-size-adjust:100%}
+  .wrap{max-width:920px;margin:0 auto;padding:20px 16px 60px}
+  header h1{font-size:1.35rem;margin:0 0 4px;letter-spacing:-.02em}
+  header p{margin:0;color:var(--muted);font-size:.9rem}
+  .tabs{display:flex;gap:8px;margin:18px 0 20px}
+  .tab{flex:1;padding:11px 8px;border:1px solid var(--line);background:var(--panel);
+    color:var(--muted);border-radius:11px;font-size:.92rem;font-weight:600;cursor:pointer;text-align:center}
+  .tab.on{background:var(--accent);border-color:var(--accent);color:#04121f}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .grp-title{font-size:.82rem;font-weight:700;color:var(--accent2);text-transform:uppercase;
+    letter-spacing:.06em;margin:6px 2px 10px}
+  .item{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);
+    border-radius:11px;margin-bottom:8px;cursor:pointer;background:var(--panel2);transition:.12s}
+  .item:hover{border-color:#3a4c6b}
+  .item.sel{border-color:var(--accent);background:#12233a;box-shadow:inset 0 0 0 1px var(--accent)}
+  .item .box{flex:0 0 20px;height:20px;margin-top:1px;border:2px solid #4a5d7d;border-radius:6px;
+    display:grid;place-items:center;font-size:13px;color:#04121f;font-weight:900}
+  .item.sel .box{background:var(--accent);border-color:var(--accent)}
+  .item .num{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:700;font-size:.8rem;
+    flex:0 0 24px;margin-top:1px}
+  .item .txt b{display:block;font-size:.96rem}
+  .item .txt span{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
+  .field{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .field input{flex:1;min-width:130px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--ink);font-size:.92rem}
+  .bar-fixed{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(14,20,32,0),var(--bg) 30%);
+    padding-top:14px;margin-top:6px}
+  .counter{text-align:center;color:var(--muted);font-size:.86rem;margin-bottom:8px}
+  .counter b{color:var(--ink)}
+  .counter.ok b{color:var(--accent2)}
+  .counter.bad b{color:var(--warn)}
+  button.go{width:100%;padding:14px;border:0;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;
+    background:var(--accent);color:#04121f}
+  button.go:disabled{background:#2a3850;color:#5f6f8c;cursor:not-allowed}
+  .result-box{background:#0b2033;border:1px solid var(--accent);border-radius:12px;padding:14px;margin-top:12px}
+  .result-box .code{font-family:ui-monospace,Menlo,monospace;font-size:1.05rem;font-weight:700;
+    color:var(--accent2);word-break:break-all;background:#08131f;padding:10px 12px;border-radius:9px;margin:8px 0}
+  .btn2{display:inline-block;padding:9px 14px;border:1px solid var(--accent);background:transparent;
+    color:var(--accent);border-radius:9px;font-weight:700;cursor:pointer;font-size:.88rem}
+  textarea{width:100%;min-height:130px;padding:12px;border-radius:11px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--ink);font-family:ui-monospace,Menlo,monospace;font-size:.9rem;resize:vertical}
+  .hint{color:var(--muted);font-size:.82rem;margin:6px 2px 10px}
+  .stat{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 14px}
+  .stat div{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 14px;flex:1;min-width:110px}
+  .stat div b{display:block;font-size:1.5rem;color:var(--accent)}
+  .stat div span{font-size:.78rem;color:var(--muted)}
+  .rank{margin-bottom:9px}
+  .rank .top{display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:4px}
+  .rank .top .lbl{color:var(--ink)}
+  .rank .top .lbl i{color:var(--muted);font-style:normal;margin-right:6px;font-variant-numeric:tabular-nums}
+  .rank .top .val{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .track{height:22px;background:#0b1420;border-radius:7px;overflow:hidden}
+  .fill{height:100%;background:var(--bar);border-radius:7px;min-width:2px;transition:width .5s}
+  .rank.hi .fill{background:var(--barhi)}
+  .rank.hi .top .lbl{color:var(--accent2);font-weight:700}
+  .reco{background:#122a1f;border:1px solid var(--accent2);border-radius:12px;padding:14px;margin-top:16px}
+  .reco h3{margin:0 0 8px;font-size:.98rem;color:var(--accent2)}
+  .reco ol{margin:0;padding-left:20px}
+  .reco li{margin-bottom:5px;font-size:.9rem}
+  .hidden{display:none}
+  footer{color:#5f6f8c;font-size:.76rem;text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>반도체 AI 과정 · 교육생 관심사 설문</h1>
+    <p>아래 20개 주제 중 <b>가장 배우고 싶은 3~5개</b>를 선택해 주세요. 집계 결과로 강의의 방점을 정합니다.</p>
+  </header>
+
+  <div class="tabs">
+    <div class="tab on" id="tabA" onclick="show('A')">① 설문 응답 (교육생)</div>
+    <div class="tab" id="tabB" onclick="show('B')">② 결과 집계 (강사)</div>
+  </div>
+
+  <!-- ================= 응답 모드 ================= -->
+  <section id="paneA">
+    <div class="card">
+      <div class="field">
+        <input id="uname" placeholder="이름 (선택)">
+        <input id="uteam" placeholder="조 / 번호 (선택)">
+      </div>
+    </div>
+    <div id="items"></div>
+
+    <div class="bar-fixed">
+      <div class="counter" id="counter">선택: <b>0</b> / 3~5개</div>
+      <button class="go" id="submitBtn" disabled onclick="makeCode()">제출하고 응답코드 만들기</button>
+    </div>
+
+    <div class="result-box hidden" id="resultBox">
+      <div style="font-size:.9rem">아래 <b>응답코드</b>를 복사해 강사(단체 채팅 등)에게 보내주세요.</div>
+      <div class="code" id="codeOut"></div>
+      <button class="btn2" onclick="copyCode()">📋 코드 복사</button>
+      <span id="copyMsg" style="margin-left:10px;color:var(--accent2);font-size:.85rem"></span>
+    </div>
+  </section>
+
+  <!-- ================= 집계 모드 ================= -->
+  <section id="paneB" class="hidden">
+    <div class="card">
+      <div class="grp-title">응답코드 붙여넣기</div>
+      <p class="hint">교육생에게 받은 응답코드를 <b>한 줄에 하나씩</b> 붙여넣으세요. (예: <code>홍길동-1,4,7,12</code> 또는 <code>1,4,7,12</code> 형식 모두 인식)</p>
+      <textarea id="pasteArea" placeholder="예)
+1,3,7,12,18
+2,5,9,14
+김OO-3,8,11,17,20
+..."></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="go" style="width:auto;flex:1" onclick="tally()">집계하기</button>
+        <button class="btn2" onclick="downloadCSV()">CSV 저장</button>
+      </div>
+    </div>
+    <div id="tallyOut"></div>
+  </section>
+
+  <footer>서버 없이 작동 · 응답코드 방식 · 교육생 40명 / 1인 3~5개 선택 기준</footer>
+</div>
+
+<script>
+/* ---------- 설문 항목 (강의 계획 기반 20개) ---------- */
+const GROUPS = [
+  {name:"A. 반도체 기초·공정 (강의1)", items:[
+    [1,"반도체란 무엇인가","도체·부도체·반도체 구분, 에너지 밴드(밴드갭)의 원리"],
+    [2,"8대 공정 전체 흐름 한눈에","설계→웨이퍼→산화→포토→식각→증착→이온주입→금속배선→EDS→패키지→테스트"],
+    [3,"포토(노광)·EUV와 미세화 한계","마스크 패턴·CD·오버레이, EUV 13.5nm의 물리적 벽"],
+    [4,"식각·증착 등 핵심 단위공정","Dry/Wet 식각, CVD/ALD 원자층 증착, 파티클 관리"],
+    [5,"CMOS 공정 8단계 만들기","Well 형성→게이트→S/D 이온주입→금속화까지 실제 흐름"],
+    [6,"후공정: 패키지·HBM·TSV","다이 적층, TSV·하이브리드 본딩, HBM 구조"],
+    [7,"수율(Yield)과 불량 분석","웨이퍼맵 패턴, 파티클·CD 산포, 1% 수율의 가치"],
+  ]},
+  {name:"B. 반도체 업무·직무 (강의2_1)", items:[
+    [8,"회로설계 직무","RTL·Verilog, PPA(성능·전력·면적), 시뮬레이션 검증"],
+    [9,"Layout / 물리설계 직무","배치·배선, DRC/LVS, GDS·테이프아웃"],
+    [10,"DRAM 동작 원리","1T-1C 셀, Sense Amp 증폭, Refresh의 의미"],
+    [11,"최신 소자 이슈","숏채널·DIBL, Cold Implant, V_BB로 누설 잡기"],
+    [12,"공정기술 직무","레시피 개발, DOE, SPC/FDC 모니터링, 수율 개선"],
+    [13,"생산기술 직무","양산 라인 운영, 가동률·OEE, Tact Time 단축"],
+    [14,"TEST기술 직무","ATE·Burn-in, DPPM, 불량분석(FA)"],
+    [15,"양산기술 직무","신제품 Ramp-up, 원가절감, Cpk 안정화"],
+    [16,"나에게 맞는 반도체 직무 찾기","직무별 필요 역량·전공 매칭·커리어 경로"],
+  ]},
+  {name:"C. AI의 반도체 적용 (강의2_2·2_3)", items:[
+    [17,"단위공정 AI 적용 사례","OPC 가속, 자동결함분류(ADC), Virtual Metrology, R2R"],
+    [18,"AI 적용의 한계와 로드맵","데이터 확보→장비 표준화→자율 공정, 왜 아직 초기인가"],
+    [19,"삼성DS vs SK하이닉스 AI 전략","공정물리 AI vs 업무·운영 AI, 상호보완 구조"],
+    [20,"AI 실무 기술 스택","GNN·PINN·Causal AI·RAG, Deploy vs Reshape"],
+  ]},
+];
+const MIN=3, MAX=5;
+const TITLE = {}; GROUPS.forEach(g=>g.items.forEach(it=>TITLE[it[0]]=it[1]));
+
+/* ---------- 응답 UI 렌더 ---------- */
+const sel = new Set();
+const itemsEl = document.getElementById('items');
+GROUPS.forEach(g=>{
+  const c=document.createElement('div'); c.className='card';
+  c.innerHTML=`<div class="grp-title">${g.name}</div>`;
+  g.items.forEach(([id,t,d])=>{
+    const el=document.createElement('div'); el.className='item'; el.dataset.id=id;
+    el.innerHTML=`<div class="num">${id}</div><div class="box">✓</div>
+      <div class="txt"><b>${t}</b><span>${d}</span></div>`;
+    el.onclick=()=>toggle(id,el);
+    c.appendChild(el);
+  });
+  itemsEl.appendChild(c);
+});
+function toggle(id,el){
+  if(sel.has(id)){sel.delete(id);el.classList.remove('sel');}
+  else{
+    if(sel.size>=MAX){flash();return;}
+    sel.add(id);el.classList.add('sel');
+  }
+  updateCounter();
+}
+let flashT;
+function flash(){
+  const c=document.getElementById('counter');
+  c.classList.add('bad');
+  c.innerHTML=`최대 <b>${MAX}개</b>까지만 선택할 수 있어요`;
+  clearTimeout(flashT); flashT=setTimeout(updateCounter,1200);
+}
+function updateCounter(){
+  const c=document.getElementById('counter'); const n=sel.size;
+  c.className='counter'+(n>=MIN&&n<=MAX?' ok':(n>MAX?' bad':''));
+  c.innerHTML=`선택: <b>${n}</b> / 3~5개`;
+  document.getElementById('submitBtn').disabled=!(n>=MIN&&n<=MAX);
+  document.getElementById('resultBox').classList.add('hidden');
+}
+function makeCode(){
+  const ids=[...sel].sort((a,b)=>a-b).join(',');
+  const nm=document.getElementById('uname').value.trim();
+  const code=(nm?nm+'-':'')+ids;
+  document.getElementById('codeOut').textContent=code;
+  document.getElementById('resultBox').classList.remove('hidden');
+  document.getElementById('resultBox').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function copyCode(){
+  const t=document.getElementById('codeOut').textContent;
+  const done=()=>{document.getElementById('copyMsg').textContent='복사됨!';setTimeout(()=>document.getElementById('copyMsg').textContent='',1500);};
+  if(navigator.clipboard){navigator.clipboard.writeText(t).then(done).catch(fallback);}else fallback();
+  function fallback(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(ta);}
+}
+
+/* ---------- 탭 전환 ---------- */
+function show(w){
+  document.getElementById('paneA').classList.toggle('hidden',w!=='A');
+  document.getElementById('paneB').classList.toggle('hidden',w!=='B');
+  document.getElementById('tabA').classList.toggle('on',w==='A');
+  document.getElementById('tabB').classList.toggle('on',w==='B');
+}
+
+/* ---------- 집계 ---------- */
+let lastTally=null;
+function parseResponses(raw){
+  const lines=raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const resp=[];
+  lines.forEach(line=>{
+    const nums=(line.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=20);
+    const uniq=[...new Set(nums)];
+    if(uniq.length) resp.push(uniq);
+  });
+  return resp;
+}
+function tally(){
+  const resp=parseResponses(document.getElementById('pasteArea').value);
+  const out=document.getElementById('tallyOut');
+  if(!resp.length){out.innerHTML='<div class="card">인식된 응답이 없습니다. 코드를 한 줄에 하나씩 붙여넣어 주세요.</div>';return;}
+  const N=resp.length;
+  const cnt={}; for(let i=1;i<=20;i++)cnt[i]=0;
+  let totalPicks=0;
+  resp.forEach(r=>r.forEach(id=>{cnt[id]++;totalPicks++;}));
+  const rows=Object.keys(cnt).map(id=>({id:+id,c:cnt[id]})).sort((a,b)=>b.c-a.c||a.id-b.id);
+  const maxC=rows[0].c||1;
+  lastTally={N,rows};
+
+  let html=`<div class="card"><div class="grp-title">집계 결과</div>
+    <div class="stat">
+      <div><b>${N}</b><span>응답 인원</span></div>
+      <div><b>${totalPicks}</b><span>총 선택 수</span></div>
+      <div><b>${(totalPicks/N).toFixed(1)}</b><span>1인당 평균 선택</span></div>
+    </div>`;
+  rows.forEach((r,i)=>{
+    const pct=Math.round(r.c/N*100);
+    const w=Math.round(r.c/maxC*100);
+    const hi=i<5?' hi':'';
+    html+=`<div class="rank${hi}"><div class="top">
+      <span class="lbl"><i>${r.id}.</i>${TITLE[r.id]}</span>
+      <span class="val">${r.c}명 · ${pct}%</span></div>
+      <div class="track"><div class="fill" style="width:${w}%"></div></div></div>`;
+  });
+  html+='</div>';
+
+  // 방점 추천
+  const top5=rows.slice(0,5);
+  html+=`<div class="reco"><h3>▶ 강의 방점 추천 (상위 관심 주제)</h3>
+    <p style="margin:0 0 8px;color:var(--muted);font-size:.86rem">응답률 상위 5개 주제에 강의 시간·실습 비중을 집중하는 것을 권장합니다.</p>
+    <ol>`;
+  top5.forEach(r=>{html+=`<li><b>${TITLE[r.id]}</b> — ${r.c}명(${Math.round(r.c/N*100)}%)</li>`;});
+  html+=`</ol></div>`;
+  out.innerHTML=html;
+  out.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function downloadCSV(){
+  if(!lastTally){alert('먼저 "집계하기"를 눌러주세요.');return;}
+  let csv='순위,번호,주제,선택인원,응답률(%)\n';
+  lastTally.rows.forEach((r,i)=>{
+    csv+=`${i+1},${r.id},"${TITLE[r.id]}",${r.c},${Math.round(r.c/lastTally.N*100)}\n`;
+  });
+  const blob=new Blob(["\uFEFF"+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='관심사설문_집계.csv';a.click();
+}
+</script>
+</body>
+</html>
